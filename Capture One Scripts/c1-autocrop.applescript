@@ -16,7 +16,7 @@ tell application "Capture One"
 		set userInput to text returned of (display dialog "Crop Margin (0-100%)" default answer "2")
 		try
 			set cropMarginPercentage to userInput as integer
-			if cropMarginPercentage ³ 0 and cropMarginPercentage ² 100 then
+			if cropMarginPercentage >= 0 and cropMarginPercentage <= 100 then
 				set cropMargin to cropMarginPercentage / 100
 				exit repeat
 			else
