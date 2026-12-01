@@ -1,0 +1,8 @@
+.vscode/settings.json
+bin/c1-autocrop-debug.py
+Capture One Scripts/.vscode/settings.json
+Capture One Scripts/Background Scripts/c1-autocrop-debug.applescript
+Capture One Scripts/Disabled Scripts/auto-crop-original.applescript
+Capture One Scripts/Disabled Scripts/c1-autocrop.applescript
+/Capture One Scripts/Disabled Scripts
+Scripts.code-workspace
