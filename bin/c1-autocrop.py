@@ -29,8 +29,34 @@ def get_min_area_crop(image_path, padding_ratio=0.02):
     if not contours:
         raise RuntimeError("No contours detected")
 
-    largest = max(contours, key=cv2.contourArea)
-    rect = cv2.minAreaRect(largest)
+    # Calculate area of all contours to find largest. (Largest assumed to be main document)
+    # Keeps smaller contours if they are at least 10% of the largest area,
+    # have an aspect ratio < 4.0, and fill up > 40% of their bounding box.
+    # Less than 4.0 aspect ratio is assumed to be tape for us.
+    # This will probably need improvement, as it may ignore items that are not tape in certain scenarios.
+    areas = [cv2.contourArea(c) for c in contours]
+    max_area = max(areas)
+    valid_cnts = []
+
+    for c, a in zip(contours, areas):
+        if a == max_area:
+            valid_cnts.append(c)
+            continue
+        if a > (0.10 * max_area):
+            x, y, w_box, h_box = cv2.boundingRect(c)
+            aspect_ratio = max(
+                w_box, h_box) / float(min(w_box, h_box)) if min(w_box, h_box) > 0 else 100
+            solidity = a / \
+                float(w_box * h_box) if (w_box * h_box) > 0 else 0
+            if aspect_ratio < 4.0 and solidity > 0.4:
+                valid_cnts.append(c)
+
+    # Merge all valid boundary contours into an array of points.
+    all_pts = np.vstack(valid_cnts)
+    rect = cv2.minAreaRect(all_pts)
+
+    # Find smallest possible rotated rectangle that encloses the array.
+    # Returns the center (cx, cy), dimensions (true_w, true_h), and angle.
     (cx, cy), (w, h), angle = rect
 
     # 3. Normalize OpenCV's minAreaRect angle to [-45, 45] degrees
