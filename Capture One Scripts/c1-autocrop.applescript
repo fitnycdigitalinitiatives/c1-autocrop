@@ -29,6 +29,15 @@ tell application "Capture One"
 
 	-- Create temporary JPEG export recipe
 	tell current document
+		-- Save the current recipe first
+		set originalRecipeName to ""
+		try
+			set originalRecipe to current recipe
+			-- Accessing 'name' or checking 'exists' inside try catches the deleted reference
+			if exists originalRecipe then
+				set originalRecipeName to name of originalRecipe
+			end if
+		end try
 		try
 			set tempRecipe to recipe named tempRecipeName
 		on error
@@ -120,6 +129,16 @@ tell application "Capture One"
 	-- Clean up temporary recipe and temp folder
 	set progress total units to 0
 	tell current document
+		if exists recipe originalRecipeName then
+			set current recipe to recipe originalRecipeName
+		else
+			-- Fallback:
+			tell tempRecipe
+				set output format to Tiff
+				set scaling method to Fixed
+				set primary scaling value to 100
+			end tell
+		end if
 		try
 			delete recipe named tempRecipeName
 		end try
