@@ -75,17 +75,17 @@ def get_min_area_crop(image_path, padding_ratio=0.02):
     crop_cy = (img_h / 2.0) + (dx * math.sin(rad) + dy * math.cos(rad))
     out_angle = -angle
 
-    # 4. Apply optional padding and clamp inside image boundaries
+    # Pad and clamp each edge independently so clipped padding isn't pushed to the opposite side
     pad_px = min(w, h) * padding_ratio
-    w = min(float(img_w), w + (pad_px * 2))
-    h = min(float(img_h), h + (pad_px * 2))
-    crop_cx = max(w / 2.0, min(img_w - w / 2.0, crop_cx))
-    crop_cy = max(h / 2.0, min(img_h - h / 2.0, crop_cy))
+    left = max(0.0, (crop_cx - w / 2.0) - pad_px)
+    right = min(float(img_w), (crop_cx + w / 2.0) + pad_px)
+    top = max(0.0, (crop_cy - h / 2.0) - pad_px)
+    bottom = min(float(img_h), (crop_cy + h / 2.0) + pad_px)
 
-    x1 = int(crop_cx - w / 2)
-    y1 = int(crop_cy - h / 2)
-    x2 = int(crop_cx + w / 2)
-    y2 = int(crop_cy + h / 2)
+    w = right - left
+    h = bottom - top
+    crop_cx = (left + right) / 2.0
+    crop_cy = (top + bottom) / 2.0
 
     # Print comma-separated: norm_cx, norm_cy, norm_w, norm_h, rotation_degrees
     print(f"{crop_cx / img_w:.6f},{crop_cy / img_h:.6f},{w / img_w:.6f},{h / img_h:.6f},{out_angle:.4f}")
