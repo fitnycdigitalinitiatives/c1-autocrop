@@ -50,7 +50,7 @@ tell application "Capture One"
 			set root folder location to tempDir
 			set scaling method to Long_Edge
 			set scaling unit to pixels
-			set primary scaling value to 1500
+			set primary scaling value to 2000
 			set sharpening to no output sharpening
 		end tell
 	end tell
@@ -59,7 +59,7 @@ tell application "Capture One"
 	set progress total units to totalCount
 	set progress completed units to 0
 	set progress text to "Auto-Cropping"
-	set progress additional text to "Begining to process..."
+	set progress additional text to "Beginning to process..."
 	
 	set i to 1
 	
